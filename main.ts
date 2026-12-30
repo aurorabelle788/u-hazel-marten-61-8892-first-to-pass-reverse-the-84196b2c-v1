@@ -26,14 +26,13 @@ const LF = 0x0a;
 const inputDir = process.env.MAKEFUN_INPUT_DIR || "/input";
 const outputDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
 
-// The input directory holds exactly one file, <id>.in.
-let inputName = "";
-for (const name of readdirSync(inputDir)) {
-  if (name.endsWith(".in")) {
-    inputName = name;
-    break;
-  }
-}
+// The input directory holds exactly one file, <id>.in. Sorting the names
+// makes the choice deterministic even if extra .in files ever appear
+// (readdir order is filesystem-dependent); with the single grader file
+// this changes nothing.
+const inputName = readdirSync(inputDir)
+  .filter((name) => name.endsWith(".in"))
+  .sort()[0];
 if (!inputName) throw new Error("no .in file in input directory");
 
 const data = readFileSync(join(inputDir, inputName));
